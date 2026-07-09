@@ -1,0 +1,16 @@
+[Unit]
+Description=PantryPal barcode scanner
+After=pantrypal.service
+Requires=pantrypal.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/pantrypal/raspberry-pi
+# Drop --picamera if you're using a USB webcam instead of the Camera Module
+ExecStart=/usr/bin/python3 /home/pi/pantrypal/raspberry-pi/scanner.py --api-url http://localhost:8080 --picamera
+Restart=on-failure
+RestartSec=3
+User=pi
+
+[Install]
+WantedBy=multi-user.target

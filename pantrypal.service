@@ -1,0 +1,14 @@
+[Unit]
+Description=PantryPal server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/pantrypal
+ExecStart=/usr/bin/java --enable-preview -jar /home/pi/pantrypal/target/pantrypal.jar 8080
+Restart=on-failure
+RestartSec=3
+User=pi
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+requests>=2.31.0
+pyzbar>=0.1.9
+
+# For USB webcam mode (default):
+opencv-python-headless>=4.9.0
+
+# For official Raspberry Pi Camera Module mode (--picamera flag):
+# picamera2 is pre-installed on Raspberry Pi OS Bookworm and newer.
+# Do NOT pip install it -- install via apt instead (see README).

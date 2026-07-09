@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>PantryPal</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; background: #f7f5f0; color: #2c2c2c; }
+  h1 { font-size: 1.6rem; }
+  .item { display: flex; justify-content: space-between; align-items: center;
+          padding: 12px 16px; margin-bottom: 8px; border-radius: 10px; background: white;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .item.fresh { border-left: 5px solid #4caf50; }
+  .item.expiring { border-left: 5px solid #ff9800; }
+  .item.expired { border-left: 5px solid #e53935; }
+  .name { font-weight: 600; }
+  .meta { font-size: 0.85rem; color: #666; }
+  .msg { font-size: 0.85rem; }
+  form { display: flex; gap: 8px; margin: 20px 0; flex-wrap: wrap; }
+  input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; }
+  button { padding: 6px 14px; border: none; border-radius: 6px; background: #4caf50; color: white; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>🥫 PantryPal</h1>
+  <form id="addForm">
+    <input name="name" placeholder="Nama barang" required>
+    <input name="category" placeholder="Kategori" required>
+    <input name="quantity" type="number" value="1" min="1" style="width:60px">
+    <input name="shelfLifeDays" type="number" placeholder="Umur simpan (hari)" value="7" style="width:150px">
+    <button type="submit">Tambah</button>
+  </form>
+  <div id="list"></div>
+
+<script>
+async function loadFeed() {
+  const res = await fetch('/api/pantry');
+  const items = await res.json();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  items.forEach(item => {
+    const cls = item.statusType === 'FRESH' ? 'fresh' : item.statusType === 'EXPIRING_SOON' ? 'expiring' : 'expired';
+    const div = document.createElement('div');
+    div.className = 'item ' + cls;
+    div.innerHTML = `
+      <div>
+        <div class="name">${item.name} <span class="meta">x${item.quantity}</span></div>
+        <div class="meta">${item.category} · kedaluwarsa ${item.estimatedExpiry}</div>
+        <div class="msg">${item.message}</div>
+      </div>
+      <button onclick="removeItem('${item.id}')">Hapus</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+async function removeItem(id) {
+  await fetch('/api/pantry/' + id, { method: 'DELETE' });
+  loadFeed();
+}
+
+document.getElementById('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  await fetch('/api/pantry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  e.target.reset();
+  loadFeed();
+});
+
+loadFeed();
+setInterval(loadFeed, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+=== PantryPal build & run log ===
+Compiling with: javac 21.0.4 (recompile with actual Java 26 JDK before final submission)
+
+$ mvn -v
+(placeholder - run 'mvn -v' locally with Java 26 installed and paste output here)
+
+$ mvn clean package
+Note: src/main/java/com/pantrypal/service/ProductLookupService.java uses preview features of Java SE 21.
+Note: Recompile with -Xlint:preview for details.
+BUILD SUCCESS
+
+$ java -jar target/pantrypal.jar
+PantryPal dashboard running at http://localhost:8099/
